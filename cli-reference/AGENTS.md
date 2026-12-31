@@ -1,6 +1,6 @@
 # AGENTS.md
 
-## Repository role
+## Component role
 
 This directory contains the original command-line prototype for the Word Art
 system. It turns sentence word counts into a repeatedly turning SVG path. It is
@@ -26,7 +26,7 @@ There is no automated test suite. Add focused tests before changing parsing or p
 - Do not assume a fix here changes production. Port intentional behavior changes separately to `../api/` and `../frontend/`.
 - Preserve the core visual rule unless a task explicitly changes it: one segment per sentence, segment length equals word count, and SVG direction rotates through left/down/right/up.
 - Keep sample texts as fixtures; do not add copyrighted or private submissions.
-- Do not run upload or deployment actions from this repository.
+- Do not run upload or deployment actions from this directory.
 
 ## Verification
 
