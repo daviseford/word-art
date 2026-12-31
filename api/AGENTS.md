@@ -1,6 +1,6 @@
 # AGENTS.md
 
-## Repository role
+## Component role
 
 This path-local project implements the deployed SVG-generation API. It
 receives normalized text or precomputed path data from `../frontend/`, renders
@@ -18,23 +18,19 @@ contract, checksum handling, public URL shape, or storage behavior.
 - Install development dependencies: `python -m pip install -r requirements-dev.txt`
 - Test: `python -m pytest`
 - Install deployment tooling: `npm ci`
-- Build deployment artifact: `npm run package` (requires Docker for Lambda-compatible native wheels)
+- Build deployment artifact: `npm run package` (requires Docker and Serverless auth)
+- Verify Lambda package size: `python -m scripts.verify_serverless_package`
 
 Serverless Framework v4 provides Python requirement packaging directly. Do not reintroduce `serverless-python-requirements` or `unzip_requirements`.
 
 ## Source boundaries
 
-- `handler.py`: API Gateway parsing, validation, CORS, and response contract
-- `s3.py`: exact-key lookup, public URL construction, and upload metadata
-- `parse_sentences.py`: legacy server-side text fallback
-- `quality.py`: shared quality threshold and SVG segment counting
+- `handler.py` and `s3.py`: API Gateway parsing/validation/CORS, exact-key S3 lookup, public URL construction, and upload metadata
+- `svg_simple.py`, `svg_split.py`, `parse_sentences.py`, `quality.py`, `colors.py`, `custom_svg.py`, `custom_drawing.py`: rendering, legacy server-side fallback, quality threshold, and vendored SVG serialization
 - `scripts/cleanup_low_quality.py`: dry-run-first production inventory, backup, and pair deletion
-- `svg_simple.py`: single-color rendering path
-- `svg_split.py`: highlighted-segment rendering path
-- `colors.py`: API defaults
-- `custom_svg.py` and `custom_drawing.py`: vendored/adapted SVG serialization
+- `scripts/verify_serverless_package.py`: Lambda package size gate run after `npm run package`
 - `serverless.yml`: AWS runtime, API Gateway event, IAM, and packaging
-- `tests/`: handler/storage/rendering contract tests using fake S3 only
+- `tests/`: handler/storage/rendering/contract/deployment tests using fake S3 only
 
 Keep the frontend-precomputed `simple_path` and `split_pre_parsed` paths
 compatible. If a contract field changes, update `../contract/`, both active
@@ -51,4 +47,4 @@ component test suites, and `../docs/SYSTEM_ARCHITECTURE.md` together.
 
 ## Verification
 
-Run `python -m pytest` for every Python behavior change. The suite must cover at least one real simple render and one real split render through fake S3. Run `npm run package` after dependency or `serverless.yml` changes when Docker and Serverless authentication are available; packaging is not permission to deploy.
+Run `python -m pytest` for every Python behavior change. The suite must cover at least one real simple render and one real split render through fake S3. Run `npm run package` and `python -m scripts.verify_serverless_package` after dependency or `serverless.yml` changes when Docker and Serverless authentication are available; packaging is not permission to deploy.
